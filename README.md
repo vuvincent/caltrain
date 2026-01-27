@@ -2,6 +2,8 @@
 
 A modern TUI (Terminal User Interface) for viewing Caltrain arrival times.
 
+![Screenshot](./screenshot.png)
+
 ## Features
 
 - **Fuzzy finder search** - Type to search for stations by name

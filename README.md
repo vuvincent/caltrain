@@ -19,14 +19,14 @@ A modern TUI (Terminal User Interface) for viewing Caltrain arrival times.
 ## Installation
 
 ```bash
-go build -o caltrain
+make
 ```
 
 ## Usage
 
 ### Interactive Mode with Fuzzy Finder (Recommended)
 ```bash
-./caltrain
+train
 ```
 
 This launches an interactive fuzzy finder where you can:
@@ -38,22 +38,22 @@ This launches an interactive fuzzy finder where you can:
 
 ### Direct Mode with Stop ID
 ```bash
-./caltrain <stop-id>
+train <stop-id>
 ```
 
 Example:
 ```bash
-./caltrain 70212
+train 70212
 ```
 
 ### Plain Text Mode (for scripts/non-TTY)
 ```bash
-./caltrain <stop-id> --plain
+train <stop-id> --plain
 ```
 
 Example:
 ```bash
-./caltrain 70212 --plain
+train 70212 --plain
 ```
 
 ## Controls

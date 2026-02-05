@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "caltrain-tracker",
+  "title": "Caltrain Tracker",
+  "description": "View next Caltrain arrival times in menu bar and command palette",
+  "icon": "icon.png",
+  "author": "vincent",
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "menu-bar",
+      "title": "Next Caltrain",
+      "subtitle": "Menu Bar",
+      "description": "Show next train countdown in menu bar",
+      "mode": "menu-bar",
+      "interval": "1m"
+    },
+    {
+      "name": "view-trains",
+      "title": "View Caltrain Schedule",
+      "subtitle": "Caltrain",
+      "description": "View upcoming trains and change station",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.83.0"
+  },
+  "devDependencies": {
+    "@raycast/utils": "^1.17.0",
+    "@types/node": "^20.8.10",
+    "@types/react": "^19.2.13",
+    "typescript": "^5.4.5"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}

@@ -1,11 +1,21 @@
-# Caltrain CLI
+# Caltrain Tracker
 
-A modern TUI (Terminal User Interface) for viewing Caltrain arrival times.
+A comprehensive Caltrain tracking system with both CLI and Raycast extension interfaces.
 
 ![Screenshot](./screenshot.png)
 
+## Overview
+
+This project provides two ways to track Caltrain arrivals:
+
+1. **CLI Tool** - Terminal interface with fuzzy finder search
+2. **Raycast Extension** - Menu bar display and command palette integration
+
+Both interfaces share the same configuration file (`~/.config/caltrain/config.json`), so your station selection syncs across both tools.
+
 ## Features
 
+### CLI Features
 - **Fuzzy finder search** - Type to search for stations by name
 - **Auto-refresh** - Automatically updates train data every minute
 - **Remembers your last station** - Opens to your last chosen station automatically
@@ -18,10 +28,54 @@ A modern TUI (Terminal User Interface) for viewing Caltrain arrival times.
 - Manual refresh with 'r' key
 - Plain text mode for non-TTY environments
 
+### Raycast Extension Features
+- **Menu bar countdown** - Persistent display showing minutes until next train
+- **Auto-refresh** - Updates every minute automatically
+- **Command palette view** - Full train list with arrival times
+- **Station picker** - Easy station and direction selection
+- **Shared config** - Syncs with CLI tool
+- **Error handling** - Graceful fallbacks and error messages
+
 ## Installation
 
+### Quick Start (CLI Only)
 ```bash
-make
+make cli
+```
+
+### Full Installation (CLI + Raycast Extension)
+```bash
+make install-all
+```
+
+Then import the Raycast extension:
+1. Open Raycast Settings
+2. Go to Extensions tab
+3. Click '+' → 'Import Extension'
+4. Select: `/Users/vincent/caltrain/raycast-extension`
+
+### Development Mode (Raycast)
+```bash
+make raycast-dev
+cd raycast-extension
+npm run dev
+```
+
+### Individual Components
+
+**CLI only:**
+```bash
+make cli
+```
+
+**Backend binary only:**
+```bash
+make backend
+```
+
+**Raycast extension only:**
+```bash
+make raycast-build
 ```
 
 ## Usage
@@ -58,7 +112,54 @@ Example:
 train 70212 --plain
 ```
 
-## Controls
+## Raycast Extension Usage
+
+### Menu Bar Command
+
+The menu bar command shows a persistent countdown in your menu bar:
+
+- **Display**: `🚆 9m` - Shows minutes until next train
+- **Tooltip**: Hover to see full station and arrival time
+- **Click**: Opens dropdown with upcoming trains
+- **Auto-refresh**: Updates every minute automatically
+
+Menu options:
+- View list of upcoming trains with times and routes
+- "Change Station..." - Opens station picker
+- "Refresh" - Manually refresh data
+
+### View Command
+
+Open Raycast and type "View Caltrain Schedule" to see:
+
+- Full list of upcoming trains
+- Arrival times with countdowns
+- Train route information (Local, Express, Limited)
+- Trip numbers for each train
+
+Actions:
+- **Refresh** - Manually update train data
+- **Change Station** - Switch to different station/direction
+
+### Station Configuration
+
+When you first open the Raycast extension or click "Change Station":
+
+1. **Search for station** - Type to filter (e.g., "mountain", "palo")
+2. **Select station** - Press Enter
+3. **Choose direction** - Northbound (↑) or Southbound (↓)
+4. **View trains** - See upcoming arrivals
+
+Your selection is saved to `~/.config/caltrain/config.json` and shared with the CLI tool.
+
+### Config Sync
+
+Both the CLI and Raycast extension read/write to the same config file:
+- Change station in CLI → Raycast updates on next refresh
+- Change station in Raycast → CLI opens to new station
+- Config location: `~/.config/caltrain/config.json`
+
+## CLI Controls
 
 ### Station Search Screen
 - Type to search stations (fuzzy matching)
@@ -146,3 +247,82 @@ Pattern: Odd numbers = Northbound platform, Even numbers = Southbound platform
 ## API
 
 Data is fetched from: `https://www.caltrain.com/files/rt/tripupdates/CT.json`
+
+## Architecture
+
+The project consists of three main components:
+
+### 1. CLI Tool (`main.go`)
+- Interactive TUI built with Bubble Tea
+- Fuzzy finder station search
+- Auto-refreshing train display
+- Reads/writes to shared config file
+
+### 2. Backend Binary (`backend/main.go`)
+- Standalone Go binary that outputs JSON
+- Shared by Raycast extension
+- Fetches real-time train data from Caltrain API
+- Supports flags: `--stop-id`, `--list-stations`, `--save-station`
+- Reuses core logic: config, stations, API structures
+
+### 3. Raycast Extension (`raycast-extension/`)
+- TypeScript/React extension for Raycast
+- Two commands:
+  - **menu-bar.tsx** - Menu bar countdown display
+  - **view-trains.tsx** - Full train list view
+- Calls backend binary via `execSync()`
+- Auto-refreshes every minute
+
+### Data Flow
+
+```
+┌─────────────┐
+│ CLI (main.go)│────┐
+└─────────────┘    │
+                   ├──→ ~/.config/caltrain/config.json
+┌─────────────┐    │
+│  Raycast    │────┤
+│  Extension  │    │
+└──────┬──────┘    │
+       │           │
+       ↓           │
+┌─────────────┐    │
+│  Backend    │────┘
+│  Binary     │
+└──────┬──────┘
+       │
+       ↓
+┌─────────────────────────────────┐
+│  Caltrain API (CT.json)         │
+│  Real-time train updates        │
+└─────────────────────────────────┘
+```
+
+### Why This Design?
+
+- **Maximum code reuse**: Backend shares 90%+ of logic with CLI
+- **Simple IPC**: Go binary outputs JSON to stdout
+- **Config sharing**: Both interfaces use same config file
+- **Native integration**: Raycast menu bar + command palette
+- **Easy maintenance**: Core logic in one place (backend)
+
+## Project Structure
+
+```
+caltrain/
+├── main.go                 # CLI tool (TUI)
+├── config.go               # Config loading/saving (shared)
+├── stations.go             # Station mappings (shared)
+├── backend/
+│   └── main.go             # JSON backend for Raycast
+└── raycast-extension/
+    ├── package.json        # Extension manifest
+    ├── src/
+    │   ├── menu-bar.tsx    # Menu bar command
+    │   ├── view-trains.tsx # View command
+    │   ├── api.ts          # Backend wrapper
+    │   └── types.ts        # TypeScript types
+    └── assets/
+        ├── caltrain-backend # Go binary (bundled)
+        └── icon.png         # Extension icon
+```

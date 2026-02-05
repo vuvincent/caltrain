@@ -4,6 +4,11 @@ A comprehensive Caltrain tracking system with both CLI and Raycast extension int
 
 ![Screenshot](./screenshot.png)
 
+<img width="227" height="214" alt="Screenshot 2026-02-05 at 10 19 27 AM" src="https://github.com/user-attachments/assets/1db9144b-ddfe-461d-9818-5896c1ac6d28" />
+
+<img width="757" height="483" alt="Screenshot 2026-02-05 at 10 19 44 AM" src="https://github.com/user-attachments/assets/9eb0cb21-f88f-4038-9ddf-e085b37527af" />
+
+
 ## Overview
 
 This project provides two ways to track Caltrain arrivals:
